@@ -6,9 +6,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from 'cn';
 import { Search } from "lucide-react";
+import { useAuthStore } from '@/auth/store/auth.store';
 
 export const CustomHeader = () => {
   const [searchParams, setSearchParams] = useSearchParams();
+  const { authStatus, logout, user } = useAuthStore();
+  const isAdminValid = user?.roles.includes('admin') || false;
+
   const { gender } = useParams();
 
   const inputRef = useRef<HTMLInputElement>(null);
@@ -62,17 +66,29 @@ export const CustomHeader = () => {
             <Search className="h-5 w-5" />
           </Button>
 
-          <Link to='/auth/login'>
-            <Button variant='default' size='sm' className='ml-2'>
-              Login
-            </Button>
-          </Link>
+          {
+            (authStatus === 'not-authenticated') ? (
+              <Link to='/auth/login'>
+                <Button variant='default' size='sm' className='ml-2'>
+                  Login
+                </Button>
+              </Link>
+            ) : (
+              <Button variant='outline' size='sm' className='ml-2' onClick={logout}>
+                Cerrar Sesión
+              </Button>
+            )
+          }
 
-          <Link to='/admin'>
-            <Button variant='destructive' size='sm' className='ml-2'>
-              Admin
-            </Button>
-          </Link>
+          {
+            isAdminValid && (
+              <Link to='/admin'>
+                <Button variant='destructive' size='sm' className='ml-2' type='button'>
+                  Admin
+                </Button>
+              </Link>
+            )
+          }
         </div>
       </div>
     </div>

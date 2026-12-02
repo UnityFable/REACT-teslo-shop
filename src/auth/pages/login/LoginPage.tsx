@@ -1,17 +1,43 @@
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 
+import { useAuthStore } from '@/auth/store/auth.store';
 import { CustomLogo } from '@/components/custom/CustomLogo';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useState } from 'react';
+import { toast } from 'sonner';
 
 export function LoginPage() {
+  const navigate = useNavigate();
+  const { login } = useAuthStore();
+
+  const [isPosting, setIsPosting] = useState(false);
+
+  const handleLogin = async (event: React.SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setIsPosting(true);
+
+    const formData = new FormData(event.target);
+    const email = formData.get('email')?.toString() || '';
+    const password = formData.get('password')?.toString() || '';
+    const auth = await login(email, password);
+
+    if (auth) {
+      navigate('/');
+      return;
+    }
+
+    toast.error('Correo y/o contraseña no validos');
+    setIsPosting(false);
+  };
+
   return (
     <div className="flex flex-col gap-6">
       <Card className="overflow-hidden p-0">
         <CardContent className="grid p-0 md:grid-cols-2">
-          <form className="p-6 md:p-8">
+          <form className="p-6 md:p-8" onSubmit={handleLogin}>
             <div className="flex flex-col gap-6">
               <div className="flex flex-col items-center text-center">
                 <CustomLogo />
@@ -19,7 +45,7 @@ export function LoginPage() {
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="email">Correo</Label>
-                <Input id="email" type="email" placeholder="correo@correo.com" required />
+                <Input id="email" type="email" name="email" placeholder="correo@correo.com" required />
               </div>
               <div className="grid gap-2">
                 <div className="flex items-center">
@@ -28,9 +54,9 @@ export function LoginPage() {
                     ¿Olvidó su constraseña?
                   </a>
                 </div>
-                <Input id="password" type="password" placeholder='Contraseña' required />
+                <Input id="password" type="password" name='password' placeholder='Contraseña' required />
               </div>
-              <Button type="submit" className="w-full">
+              <Button type="submit" className="w-full" disabled={isPosting}>
                 Ingresar
               </Button>
               <div className="relative text-center text-sm after:absolute after:inset-0 after:top-1/2 after:z-0 after:flex after:items-center after:border-t after:border-border">

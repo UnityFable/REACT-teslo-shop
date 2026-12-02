@@ -1,17 +1,44 @@
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 
 import { CustomLogo } from '@/components/custom/CustomLogo';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useAuthStore } from '@/auth/store/auth.store';
+import { useState } from 'react';
+import { toast } from 'sonner';
 
 export function RegisterPage() {
+  const navigate = useNavigate();
+  const { register } = useAuthStore();
+
+  const [isPosting, setIsPosting] = useState(false);
+
+  const handleRegister = async (event: React.SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setIsPosting(true);
+
+    const formData = new FormData(event.target);
+    const fullName = formData.get('fullName')?.toString() || '';
+    const email = formData.get('email')?.toString() || '';
+    const password = formData.get('password')?.toString() || '';
+    const registered = await register(fullName, email, password);
+
+    if (registered) {
+      navigate('/');
+      return;
+    }
+
+    toast.error('Correo y/o contraseña no validos');
+    setIsPosting(false);
+  }
+
   return (
     <div className="flex flex-col gap-6" >
       <Card className="overflow-hidden p-0">
         <CardContent className="grid p-0 md:grid-cols-2">
-          <form className="p-6 md:p-8">
+          <form className="p-6 md:p-8" onSubmit={handleRegister}>
             <div className="flex flex-col gap-6">
               <div className="flex flex-col items-center text-center">
                 <CustomLogo />
@@ -19,11 +46,11 @@ export function RegisterPage() {
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="name">Nombre</Label>
-                <Input id="name" type='text' placeholder="Nombre" required />
+                <Input id="name" type='text' name='fullName' placeholder="Nombre" required />
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="email">Correo</Label>
-                <Input id="email" type="email" placeholder="correo@correo.com" required />
+                <Input id="email" type="email" name='email' placeholder="correo@correo.com" required />
               </div>
               <div className="grid gap-2">
                 <div className="flex items-center">
@@ -32,9 +59,9 @@ export function RegisterPage() {
                     ¿Olvidó su constraseña?
                   </a>
                 </div>
-                <Input id="password" type="password" placeholder='Contraseña' required />
+                <Input id="password" type="password" name='password' placeholder='Contraseña' required />
               </div>
-              <Button type="submit" className="w-full">
+              <Button type="submit" className="w-full" disabled={isPosting}>
                 Registrarse
               </Button>
               <div className="relative text-center text-sm after:absolute after:inset-0 after:top-1/2 after:z-0 after:flex after:items-center after:border-t after:border-border">
